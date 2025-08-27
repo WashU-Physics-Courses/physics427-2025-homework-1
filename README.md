@@ -1,8 +1,10 @@
 # Physics 427 Homework 1
 
-__Due 11:59pm Wednesday 9/4/2023__
+__Due 11:59pm Wednesday 9/3/2025__
 
 ## 1. Machine Precision (10 points)
+
+As discussed in our first lecture, floating point numbers are not infinitely accurate. We typically use ULP of 1 ($2^0$) or "machine precision" to denote the effective smallest fractional number that we can represent by a given precision. Another way to express this is that the machine precision $\epsilon$ is the smallest number that you can add to 1 that makes it no longer equal to 1 in a given precision. If you add any smaller number to 1, the machine will round it to 1 automatically since the code cannot represent the result of such addition under the given precision.
 
 In C++, you can access the machine precision for `float`, `double`, and `long double` types using the standard library function `std::numeric_limits<T>::epsilon()`, where `T` is one of the floating point types. In order to use this function, you need to include the `<limits>` header file.
 
@@ -14,11 +16,13 @@ double epsilon: [SOME NUMBER]
 long double epsilon: [SOME NUMBER]
 ```
 
+Note that your results may very well depend on the platform. For MacOS for example, `long double` may be equivalent to `double` since it is a choice that the OS can make.
+
 Verify that these are indeed the correct machine precision by printing whether `(1.0 + delta == 1.0)` is true. This expression will evaluate to `1` if true, and `0` otherwise. Remember `1.0` is automatically interpreted as a `double` in C++. Print the following for the machine epsilon of `double` type:
 
 ``` markdown
-1.0 + epsilon == 1.0: [0 or 1]
-1.0 + epsilon / 2.0 == 1.0: [0 or 1]
+1.0 + epsilon == 1.0: [true or false]
+1.0 + epsilon / 2.0 == 1.0: [true or false]
 ```
 
 Name your source file `problem1.cpp` in the homework repository. Include its output in a separate text file `problem1.txt`. You can create such a file using the "redirect" command `>`, which takes the standard output from the command on the left and pass it as input to the file on the right. For example, the following command can generate such a text file:
@@ -63,7 +67,7 @@ The `std::tuple<double, double>` type is a two-element tuple that contains two `
 You can print the content of a tuple $x$ using the following line of code:
 
 ``` c++
-std::cout << "x1 = " << std::get<0>(x) << ", x2 = " << std::get<1>(x) << std::endl;
+std::print("x1 = {}, x2 = {}\n", std::get<0>(x), std::get<1>(x));
 ```
 
 Name your header file `problem2.h` in the homework repository. Write a program `problem2.cpp` to test out these functions for three different combinations of $(a, b, c)$ parameters. Include:
@@ -98,7 +102,7 @@ $$
     \phi^{n+1} = \phi^{n-1} - \phi^{n}
 $$
 
-Use this recursion relation to write a simple function to calculate $\phi^{n}$ for a given positive integer $n$. Your function should use _recursion_, which means calling the function itself with arguments $n-1$ and $n-2$. Print out $\phi^{n}$ for $n\in [1,\dots,30]$ and compare the result from the recursion relation with simply calculating the power using `std::pow(phi, n)`. Use double precision for all numbers. Organize your output like the following:
+Use this recursion relation to write a simple function to calculate $\phi^{n}$ for a given positive integer $n$. Your function should use _recursion_, which means calling the function itself with arguments $n-1$ and $n-2$. Print out $\phi^{n}$ for $n\in [1,\dots,30]$ and compare the result from the recursion relation with simply calculating the power using `std::pow(phi, n)`. Use _single_ precision for all numbers so that we can see the effect more clearly. Organize your output like the following:
 
 ``` markdown
 phi^1: [RESULT FROM RECURSION] vs [RESULT FROM POW]
@@ -108,7 +112,7 @@ phi^3: [RESULT FROM RECURSION] vs [RESULT FROM POW]
 phi^30: [RESULT FROM RECURSION] vs [RESULT FROM POW]
 ```
 
-You should see that the first few results should be identical, but at some point the two numbers start to differ significantly. This is because the recursion relation is _unstable_. It has and alternative solution which is $-(\sqrt{5} + 1)/2$. Any rounding error will mix a small part of this alternative solution into the results, and this mixture will grow exponentially. Choosing a good algorithm is really important!
+Since the value of $\phi$ is smaller than 1, raising it to many powers should ultimately give you a value very close to zero. You should see that the first few results should be identical, but at some point the two numbers start to differ significantly. This is because the recursion relation is _unstable_. It has and alternative solution which is $-(\sqrt{5} + 1)/2$. Any rounding error will mix a small part of this alternative solution into the results, and this mixture will grow exponentially. You can also try this with double precision, and the recursion result remains correct for longer, but eventually still becomes unstable after around 40 iterations. Choosing a good algorithm is really important!
 
 Your source code should be written in `problem3.cpp`, and its output should be included in file `problem3.txt`. Commit and push both files to the homework repository.
 
@@ -132,7 +136,7 @@ f(0.0001) = [SOME NUMBER]
 ...
 f(1e-07) = [SOME NUMBER]
 ```
-Note that `1e-7` means $10^{-7}$ in the code, and `std::cout` may automatically format the number this way. Notice the trend for $f(x)$. What do you think is the limit of the function when $x\to 0$?
+Note that `1e-07` means $10^{-7}$ in the code, and `std::print` may automatically format the number this way. Notice the trend for $f(x)$. What do you think is the limit of the function when $x\to 0$?
 
 In fact, the function given above is absolutely smooth near $x=0$ and has a well-defined limit of $f(0) = \sqrt{\zeta}$. However, floating point precision significantly messes up the calculation when $x$ is near zero. You can try this function on Desmos, and if you zoom in near $x=0$ you will notice that it too fails to properly handle the limit.
 
@@ -148,3 +152,7 @@ f(1e-07) = [SOME NUMBER]
 ```
 
 Put all the output (including regular evaluation and series version) in `problem4.txt` and commit to the homework repository with `problem4.cpp`.
+
+## 5. Using AI (10 points)
+
+Feed the previous 4 problems into your favorite AI tool and commit the results as `problem1_ai.cpp` and `problem1_ai.txt` etc. Include a short write-up to describe what particular AI you used, whether the AI nailed it or not, and what is your general experience. You can commit the write up to the repository as `problem5.txt`.
